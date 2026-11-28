@@ -20,7 +20,9 @@ import { CreateProductForm } from "./create-product-form";
 
 export function CreateProductDialog() {
   const [open, setOpen] = useState(false);
+
   const t = useTranslations("products");
+  const commonT = useTranslations("common");
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -58,12 +60,11 @@ export function CreateProductDialog() {
                 type="button"
                 variant="ghost"
                 size="icon"
-                aria-label="Close dialog"
-                title="Close"
+                aria-label={commonT("close")}
+                title={commonT("close")}
                 className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
               >
                 <X className="size-4" />
-                <span className="sr-only">Close dialog</span>
               </Button>
             </DialogClose>
           </div>

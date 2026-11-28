@@ -8,12 +8,16 @@ import {
 } from '@tanstack/react-table';
 
 interface Props<TData> {
+  ariaLabel: string;
   columns: ColumnDef<TData>[];
   data: TData[];
-  onRowClick?: (row: TData) => void;
 }
 
-export function DataTable<TData>({ columns, data, onRowClick }: Props<TData>) {
+export function DataTable<TData>({
+  ariaLabel,
+  columns,
+  data,
+}: Props<TData>) {
   // TanStack Table's API is intentionally used here. React Compiler skips
   // memoizing this component because useReactTable returns non-memoizable APIs.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -25,7 +29,10 @@ export function DataTable<TData>({ columns, data, onRowClick }: Props<TData>) {
 
   return (
     <div className="w-full overflow-x-auto rounded-xl border border-border bg-card shadow-sm">
-      <table className="w-full min-w-[680px] border-collapse text-start">
+      <table
+        aria-label={ariaLabel}
+        className="w-full min-w-[680px] border-collapse text-start"
+      >
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr
@@ -35,8 +42,9 @@ export function DataTable<TData>({ columns, data, onRowClick }: Props<TData>) {
               {headerGroup.headers.map((header) => (
                 <th
                   key={header.id}
+                  scope="col"
                   style={{ width: header.getSize() }}
-                  className="px-3 py-3 text-start text-xs font-semibold text-muted-foreground sm:px-4"
+                  className="px-3 py-3 text-start text-xs font-semibold text-foreground sm:px-4"
                 >
                   {header.isPlaceholder
                     ? null
@@ -54,39 +62,7 @@ export function DataTable<TData>({ columns, data, onRowClick }: Props<TData>) {
           {table.getRowModel().rows.map((row) => (
             <tr
               key={row.id}
-              tabIndex={onRowClick ? 0 : undefined}
-              onClick={(event) => {
-                if (!onRowClick) return;
-
-                const target = event.target;
-
-                if (
-                  target instanceof Element &&
-                  target.closest(
-                    "button, a, [role='button'], [role='menuitem'], input, select, textarea",
-                  )
-                ) {
-                  return;
-                }
-
-                onRowClick(row.original);
-              }}
-              onKeyDown={(event) => {
-                if (!onRowClick || event.target !== event.currentTarget) {
-                  return;
-                }
-
-                if (event.key === 'Enter' || event.key === ' ') {
-                  event.preventDefault();
-                  onRowClick(row.original);
-                }
-              }}
-              className={[
-                'border-b border-border/60 last:border-b-0 transition-colors',
-                onRowClick
-                  ? 'cursor-pointer hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary'
-                  : 'hover:bg-muted/30',
-              ].join(' ')}
+              className="border-b border-border/60 transition-colors last:border-b-0 hover:bg-muted/30"
             >
               {row.getVisibleCells().map((cell) => (
                 <td

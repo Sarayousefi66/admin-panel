@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,13 +13,13 @@ import { appToast } from "@/shared/lib/toast";
 
 import { RoleFormField } from "../../shared/components/role-form-field";
 import type {
-    Role,
-    UpdateRolePayload,
+  Role,
+  UpdateRolePayload,
 } from "../../shared/types/role.types";
 
 import {
-    updateRoleFormSchema,
-    type UpdateRoleFormValues,
+  updateRoleFormSchema,
+  type UpdateRoleFormValues,
 } from "../schemas/update-role-form.schema";
 
 import { useUpdateRole } from "../hooks/use-update-role";
@@ -123,7 +124,7 @@ export function EditRoleForm({ role, onUpdated }: Props) {
           value={role.slug}
           readOnly
           dir="ltr"
-          className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-start text-sm text-muted-foreground outline-none"
+          className="h-11 w-full rounded-xl border border-border bg-muted/40 px-3 text-start text-sm text-foreground outline-none"
         />
 
         <p className="text-xs leading-5 text-muted-foreground">

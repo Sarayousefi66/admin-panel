@@ -1,30 +1,26 @@
+'use client';
 
-"use client";
+import { Package } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
 
-import { Package } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useMemo } from "react";
+import { DataTable } from '@/shared/components/common/data-table';
+import { EmptyState } from '@/shared/components/common/empty-state';
+import { ErrorState } from '@/shared/components/common/error-state';
+import { Pagination } from '@/shared/components/common/pagination';
+import { TableSkeleton } from '@/shared/components/common/table-skeleton';
+import { DashboardLayout } from '@/shared/components/layout/dashboard-layout';
 
-import { useRouter } from "@/i18n/navigation";
+import { getErrorMessage } from '@/shared/lib/api-error';
 
-import { DataTable } from "@/shared/components/common/data-table";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { ErrorState } from "@/shared/components/common/error-state";
-import { Pagination } from "@/shared/components/common/pagination";
-import { TableSkeleton } from "@/shared/components/common/table-skeleton";
-import { DashboardLayout } from "@/shared/components/layout/dashboard-layout";
-
-import { getErrorMessage } from "@/shared/lib/api-error";
-
-import { CreateProductDialog } from "../../create-product/components/create-product-dialog";
-import { useProductsView } from "../hooks/use-products-view";
-import { createProductColumns } from "./products-columns";
-import { ProductsFilters } from "./products-filters";
+import { CreateProductDialog } from '../../create-product/components/create-product-dialog';
+import { useProductsView } from '../hooks/use-products-view';
+import { createProductColumns } from './products-columns';
+import { ProductsFilters } from './products-filters';
 
 export default function ProductsPageView() {
-  const t = useTranslations("products");
-  const tableT = useTranslations("products.table");
-  const router = useRouter();
+  const t = useTranslations('products');
+  const tableT = useTranslations('products.table');
 
   const {
     data,
@@ -43,12 +39,8 @@ export default function ProductsPageView() {
   } = useProductsView();
 
   const columns = useMemo(
-    () =>
-      createProductColumns(
-        (key) => tableT(key),
-        t("form.imagePreviewAlt"),
-      ),
-    [tableT, t],
+    () => createProductColumns((key) => tableT(key)),
+    [tableT],
   );
 
   if (isLoading) {
@@ -66,7 +58,7 @@ export default function ProductsPageView() {
       <DashboardLayout>
         <div className="mx-auto w-full max-w-6xl">
           <ErrorState
-            title={t("states.errorTitle")}
+            title={t('states.errorTitle')}
             description={getErrorMessage(error)}
           />
         </div>
@@ -89,7 +81,7 @@ export default function ProductsPageView() {
 
             <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-tight">
-                {t("title")}
+                {t('title')}
               </h1>
             </div>
           </div>
@@ -111,14 +103,12 @@ export default function ProductsPageView() {
         <div className="space-y-3">
           {products.length > 0 ? (
             <DataTable
+              ariaLabel={t('title')}
               columns={columns}
               data={products}
-              onRowClick={(product) =>
-                router.push(`/products/${product.id}`)
-              }
             />
           ) : (
-            <EmptyState title={t("states.empty")} />
+            <EmptyState title={t('states.empty')} />
           )}
 
           {data && (

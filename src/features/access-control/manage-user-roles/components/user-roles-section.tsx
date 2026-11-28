@@ -3,7 +3,7 @@
 
 import { Plus, RefreshCw, ShieldCheck, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -52,6 +52,14 @@ export function UserRolesSection({
 
   const [assignError, setAssignError] = useState<string | null>(null);
   const [revokeError, setRevokeError] = useState<string | null>(null);
+
+  // Restore focus to the button that opened each selection dialog.
+  const assignTriggerRef = useRef<HTMLButtonElement>(null);
+  const revokeTriggerRef = useRef<HTMLButtonElement>(null);
+
+  // Prevent focus from returning to the revoke trigger while
+  // the selection dialog is being replaced by the confirmation dialog.
+  const isOpeningRevokeConfirmation = useRef(false);
 
   const userRolesQuery = useUserRolesQuery(userId);
 
@@ -188,6 +196,9 @@ export function UserRolesSection({
     }
 
     setRevokeError(null);
+
+    isOpeningRevokeConfirmation.current = true;
+
     setIsRevokeDialogOpen(false);
     setIsRevokeConfirmOpen(true);
   }
@@ -200,6 +211,7 @@ export function UserRolesSection({
     setIsRevokeConfirmOpen(open);
 
     if (!open) {
+      isOpeningRevokeConfirmation.current = false;
       setIsRevokeDialogOpen(true);
     }
   }
@@ -225,6 +237,7 @@ export function UserRolesSection({
       }
     }
 
+    isOpeningRevokeConfirmation.current = false;
     setIsRevokeConfirmOpen(false);
 
     if (failedRoleIds.length > 0) {
@@ -277,7 +290,7 @@ export function UserRolesSection({
           </span>
 
           {description && (
-            <span className="mt-1 block break-words text-xs leading-5 text-muted-foreground">
+            <span className="mt-1 block break-words text-xs leading-5 text-foreground">
               {description}
             </span>
           )}
@@ -310,6 +323,7 @@ export function UserRolesSection({
           {canManageRoles && (
             <div className="flex flex-wrap items-center gap-2">
               <Button
+                ref={assignTriggerRef}
                 type="button"
                 size="sm"
                 onClick={() => setIsAssignDialogOpen(true)}
@@ -319,6 +333,7 @@ export function UserRolesSection({
               </Button>
 
               <Button
+                ref={revokeTriggerRef}
                 type="button"
                 size="sm"
                 variant="outline"
@@ -386,7 +401,7 @@ export function UserRolesSection({
                     </p>
 
                     {getRoleDescription(role) && (
-                      <p className="mt-1 break-words text-xs leading-5 text-muted-foreground">
+                      <p className="mt-1 break-words text-xs leading-5 text-foreground">
                         {getRoleDescription(role)}
                       </p>
                     )}
@@ -403,7 +418,13 @@ export function UserRolesSection({
         open={isAssignDialogOpen}
         onOpenChange={handleAssignDialogChange}
       >
-        <DialogContent dir={direction}>
+        <DialogContent
+          dir={direction}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            assignTriggerRef.current?.focus();
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('assignRole')}</DialogTitle>
 
@@ -480,18 +501,20 @@ export function UserRolesSection({
             </Button>
 
             <Button
-                type="button"
-                disabled={
-                    selectedAssignRoleIds.length === 0 ||
-                    assignMutation.isPending ||
-                    assignableRolesQuery.isPending ||
-                    !assignableRolesQuery.isSuccess
-                }
-                onClick={handleAssignRoles}
-                >
-                {assignMutation.isPending
-                    ? t('assigning')
-                    : t('assignSelected', { count: selectedAssignRoleIds.length })}
+              type="button"
+              disabled={
+                selectedAssignRoleIds.length === 0 ||
+                assignMutation.isPending ||
+                assignableRolesQuery.isPending ||
+                !assignableRolesQuery.isSuccess
+              }
+              onClick={handleAssignRoles}
+            >
+              {assignMutation.isPending
+                ? t('assigning')
+                : t('assignSelected', {
+                    count: selectedAssignRoleIds.length,
+                  })}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -502,7 +525,16 @@ export function UserRolesSection({
         open={isRevokeDialogOpen}
         onOpenChange={handleRevokeDialogChange}
       >
-        <DialogContent dir={direction}>
+        <DialogContent
+          dir={direction}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+
+            if (!isOpeningRevokeConfirmation.current) {
+              revokeTriggerRef.current?.focus();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>{t('revoke')}</DialogTitle>
 
@@ -556,32 +588,34 @@ export function UserRolesSection({
             </Button>
 
             <Button
-                type="button"
-                variant="destructive"
-                disabled={
-                    selectedRevokeRoleIds.length === 0 ||
-                    revokeMutation.isPending
-                }
-                onClick={openRevokeConfirmation}
-                >
-                {t('revokeSelected', { count: selectedRevokeRoleIds.length })}
+              type="button"
+              variant="destructive"
+              disabled={
+                selectedRevokeRoleIds.length === 0 ||
+                revokeMutation.isPending
+              }
+              onClick={openRevokeConfirmation}
+            >
+              {t('revokeSelected', {
+                count: selectedRevokeRoleIds.length,
+              })}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Confirm multiple revocations */}
-        <ConfirmDialog
-            open={isRevokeConfirmOpen}
-            onOpenChange={handleRevokeConfirmationChange}
-            title={t('revokeMultipleTitle')}
-            description={t('revokeMultipleDescription', {
-                count: selectedRevokeRoleIds.length,
-            })}
-            confirmText={t('confirmRevokeSelected')}
-            onConfirm={handleRevokeRoles}
-            loading={revokeMutation.isPending}
-        />
+      <ConfirmDialog
+        open={isRevokeConfirmOpen}
+        onOpenChange={handleRevokeConfirmationChange}
+        title={t('revokeMultipleTitle')}
+        description={t('revokeMultipleDescription', {
+          count: selectedRevokeRoleIds.length,
+        })}
+        confirmText={t('confirmRevokeSelected')}
+        onConfirm={handleRevokeRoles}
+        loading={revokeMutation.isPending}
+      />
     </>
   );
 }

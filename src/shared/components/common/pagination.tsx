@@ -1,21 +1,21 @@
 'use client';
 
 import {
-    ChevronLeft,
-    ChevronRight,
-    ChevronsLeft,
-    ChevronsRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
 } from '@/components/ui/select';
 
 import { PAGE_SIZE_OPTIONS } from '@/shared/constants/pagination';
@@ -104,13 +104,18 @@ export function Pagination({
   const LastPageIcon = isRtl ? ChevronsLeft : ChevronsRight;
 
   return (
-    <div
+    <nav
       dir={direction}
+      aria-label={t('navigation')}
       className="flex flex-col gap-3 border-t border-border/60 pt-4 sm:flex-row sm:items-center sm:justify-between"
     >
       {/* Pagination information and page size */}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3 text-xs text-muted-foreground">
-        <span className="tabular-nums">
+        <span
+          aria-live="polite"
+          aria-atomic="true"
+          className="tabular-nums"
+        >
           {t('showing', {
             start: formatNumber(start),
             end: formatNumber(end),
@@ -134,14 +139,9 @@ export function Pagination({
               <SelectValue />
             </SelectTrigger>
 
-            <SelectContent
-              align={isRtl ? 'end' : 'start'}
-            >
+            <SelectContent align={isRtl ? 'end' : 'start'}>
               {pageSizeOptions.map((option) => (
-                <SelectItem
-                  key={option}
-                  value={String(option)}
-                >
+                <SelectItem key={option} value={String(option)}>
                   {formatNumber(option)}
                 </SelectItem>
               ))}
@@ -175,9 +175,7 @@ export function Pagination({
         >
           <PreviousPageIcon className="size-4" />
 
-          <span className="hidden sm:inline">
-            {t('previous')}
-          </span>
+          <span className="hidden sm:inline">{t('previous')}</span>
         </Button>
 
         {pageTokens.map((token) => {
@@ -222,9 +220,7 @@ export function Pagination({
           aria-label={t('next')}
           onClick={() => onPageChange(currentPage + 1)}
         >
-          <span className="hidden sm:inline">
-            {t('next')}
-          </span>
+          <span className="hidden sm:inline">{t('next')}</span>
 
           <NextPageIcon className="size-4" />
         </Button>
@@ -241,6 +237,6 @@ export function Pagination({
           <LastPageIcon className="size-4" />
         </Button>
       </div>
-    </div>
+    </nav>
   );
 }

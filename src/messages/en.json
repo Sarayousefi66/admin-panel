@@ -1,5 +1,6 @@
 {
   "common": {
+    "close": "Close",
     "loading": "Loading...",
     "confirmDialog": {
       "title": "Are you sure?",
@@ -86,7 +87,8 @@
     "details": "Product Details",
     "table": {
       "title": "Title",
-      "price": "Price"
+      "price": "Price",
+      "actions": "Actions"
     },
     "form": {
       "createTitle": "Create Product",
@@ -111,7 +113,8 @@
       "title": "Title",
       "price": "Price",
       "ascending": "Ascending",
-      "descending": "Descending"
+      "descending": "Descending",
+      "order": "Sort direction"
     },
     "actions": {
       "open": "Open product actions",
@@ -179,7 +182,8 @@
       "lastName": "Last Name",
       "age": "Age",
       "ascending": "Ascending",
-      "descending": "Descending"
+      "descending": "Descending",
+      "order": "Sort direction"
     },
     "table": {
       "firstName": "First Name",
@@ -187,7 +191,9 @@
       "email": "Email",
       "age": "Age",
       "role": "Role",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions",
+      "moreRoles": "Show more roles"
     },
     "roles": {
       "admin": "Admin",
@@ -212,7 +218,8 @@
       "deleteTitle": "Delete User",
       "deleteDescription": "Are you sure you want to delete {name}?",
       "confirmDelete": "Delete",
-      "manageRoles": "Manage Roles"
+      "manageRoles": "Manage Roles",
+      "close": "Close"
     },
     "pagination": {
       "previous": "Previous",
@@ -354,7 +361,8 @@
       "slug": "Slug",
       "description": "Description",
       "system": "System",
-      "custom": "Custom"
+      "custom": "Custom",
+      "actions": "Actions"
     },
     "form": {
       "createTitle": "Create New Role",

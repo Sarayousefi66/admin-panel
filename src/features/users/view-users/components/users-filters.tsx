@@ -1,7 +1,7 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
 import { ArrowUpDown, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Input } from '@/components/ui/input';
 
@@ -38,16 +38,21 @@ export function UsersFilters({
         <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
         <Input
+          type="search"
           value={search ?? ''}
           onChange={(event) => onSearchChange(event.target.value)}
           placeholder={t('search')}
+          aria-label={t('search')}
           className="ps-9"
         />
       </div>
 
       <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
         <Select value={sortBy} onValueChange={onSortChange}>
-          <SelectTrigger className="h-9 w-full text-xs sm:w-40">
+          <SelectTrigger
+            aria-label={t('sortBy')}
+            className="h-9 w-full text-xs sm:w-40"
+          >
             <div className="flex min-w-0 items-center gap-2">
               <ArrowUpDown className="size-3.5 shrink-0 text-muted-foreground" />
               <SelectValue placeholder={t('sortBy')} />
@@ -62,7 +67,10 @@ export function UsersFilters({
         </Select>
 
         <Select value={order || 'asc'} onValueChange={onOrderChange}>
-          <SelectTrigger className="h-9 w-full text-xs sm:w-40">
+          <SelectTrigger
+            aria-label={t('order')}
+            className="h-9 w-full text-xs sm:w-40"
+          >
             <SelectValue />
           </SelectTrigger>
 

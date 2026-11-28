@@ -39,14 +39,14 @@
 
   /* Neutral */
   --muted: #f0eef6;
-  --muted-foreground: #6272a4;
+  --muted-foreground: #586791;
 
   --border: #ded9e9;
   --input: #d5d0e2;
   --ring: #9575cd;
 
   /* Status */
-  --destructive: #d94358;
+  --destructive: #b4233b;
 
   /* Charts */
   --chart-1: #8b63c9;

@@ -1,10 +1,12 @@
-﻿
-'use client';
+﻿'use client';
 
+import { useLocale } from 'next-intl';
 import Image from 'next/image';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import type { ColumnDef } from '@tanstack/react-table';
-import { useEffect, useId, useRef, useState } from 'react';
+
+import { Link } from '@/i18n/navigation';
 
 import { UserManagementActions } from '../../shared/components/user-management-actions';
 import type { User } from '../../shared/types/user.types';
@@ -16,6 +18,8 @@ type UserColumnTranslationKey =
   | 'table.age'
   | 'table.role'
   | 'table.status'
+  | 'table.actions'
+  | 'table.moreRoles'
   | 'roles.admin'
   | 'roles.editor'
   | 'roles.viewer'
@@ -68,9 +72,7 @@ function UserAvatar({ user }: { user: User }) {
           className="size-full object-cover"
         />
       ) : (
-        <span aria-hidden="true">
-          {getUserInitials(user)}
-        </span>
+        <span aria-hidden="true">{getUserInitials(user)}</span>
       )}
     </span>
   );
@@ -85,6 +87,7 @@ function UserRoleBadges({
 }) {
   const [isOpen, setIsOpen] = useState(false);
 
+  const locale = useLocale();
   const containerRef = useRef<HTMLDivElement>(null);
   const popoverId = useId();
 
@@ -128,11 +131,14 @@ function UserRoleBadges({
   const firstRole = roles[0];
   const remainingCount = roles.length - 1;
 
+  const formattedRemainingCount = new Intl.NumberFormat(locale).format(
+    remainingCount,
+  );
+
   return (
     <div
       ref={containerRef}
       className="relative flex min-w-0 items-center gap-1.5"
-      onClick={(event) => event.stopPropagation()}
     >
       <span
         className="inline-flex max-w-28 items-center truncate whitespace-nowrap rounded-md border border-border bg-muted/50 px-2 py-1 text-xs font-medium text-foreground"
@@ -145,9 +151,8 @@ function UserRoleBadges({
         <>
           <button
             type="button"
-            aria-label={`${remainingCount} more roles`}
+            aria-label={`+${formattedRemainingCount} ${t('table.moreRoles')}`}
             aria-expanded={isOpen}
-            aria-haspopup="dialog"
             aria-controls={popoverId}
             onClick={() => setIsOpen((current) => !current)}
             className={[
@@ -158,39 +163,37 @@ function UserRoleBadges({
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
             ].join(' ')}
           >
-            +{remainingCount}
+            +{formattedRemainingCount}
           </button>
 
-          {isOpen && (
-            <div
-              id={popoverId}
-              role="dialog"
-              aria-label={t('table.role')}
-              className={[
-                'absolute start-0 top-full z-50 mt-2',
-                'w-56 max-w-[calc(100vw-2rem)]',
-                'rounded-lg border border-border bg-popover p-3',
-                'text-popover-foreground shadow-lg',
-                'animate-in fade-in-0 zoom-in-95',
-              ].join(' ')}
-              onClick={(event) => event.stopPropagation()}
-            >
-              <p className="mb-2 text-xs font-semibold text-muted-foreground">
-                {t('table.role')}
-              </p>
+          <div
+            id={popoverId}
+            role="region"
+            aria-label={t('table.role')}
+            hidden={!isOpen}
+            className={[
+              'absolute start-0 top-full z-50 mt-2',
+              'w-56 max-w-[calc(100vw-2rem)]',
+              'rounded-lg border border-border bg-popover p-3',
+              'text-popover-foreground shadow-lg',
+              'animate-in fade-in-0 zoom-in-95',
+            ].join(' ')}
+          >
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">
+              {t('table.role')}
+            </p>
 
-              <div className="flex flex-wrap gap-1.5">
-                {roles.map((role) => (
-                  <span
-                    key={role.id}
-                    className="inline-flex max-w-full items-center rounded-md border border-border bg-muted/50 px-2 py-1 text-xs font-medium text-foreground"
-                  >
-                    {getRoleLabel(role, t)}
-                  </span>
-                ))}
-              </div>
+            <div className="flex flex-wrap gap-1.5">
+              {roles.map((role) => (
+                <span
+                  key={role.id}
+                  className="inline-flex max-w-full items-center rounded-md border border-border bg-muted/50 px-2 py-1 text-xs font-medium text-foreground"
+                >
+                  {getRoleLabel(role, t)}
+                </span>
+              ))}
             </div>
-          )}
+          </div>
         </>
       )}
     </div>
@@ -208,9 +211,18 @@ export function createUserColumns(
         <div className="flex min-w-0 items-center gap-3">
           <UserAvatar user={row.original} />
 
-          <span className="truncate text-sm font-medium text-foreground">
+          <Link
+            href={`/users/${row.original.id}`}
+            aria-label={`${row.original.firstName} ${row.original.lastName}`}
+            className={[
+              'truncate text-sm font-medium text-foreground',
+              'hover:text-primary hover:underline',
+              'focus-visible:rounded-sm focus-visible:outline-none',
+              'focus-visible:ring-2 focus-visible:ring-ring',
+            ].join(' ')}
+          >
             {row.original.firstName}
-          </span>
+          </Link>
         </div>
       ),
     },
@@ -227,10 +239,7 @@ export function createUserColumns(
       accessorKey: 'email',
       header: t('table.email'),
       cell: ({ row }) => (
-        <span
-          dir="ltr"
-          className="text-xs text-muted-foreground"
-        >
+        <span dir="ltr" className="text-xs text-muted-foreground">
           {row.original.email}
         </span>
       ),
@@ -252,10 +261,7 @@ export function createUserColumns(
       size: 150,
       minSize: 120,
       cell: ({ row }) => (
-        <UserRoleBadges
-          roles={row.original.roles ?? []}
-          t={t}
-        />
+        <UserRoleBadges roles={row.original.roles ?? []} t={t} />
       ),
     },
     {
@@ -282,14 +288,11 @@ export function createUserColumns(
     },
     {
       id: 'actions',
-      header: '',
-      size: 48,
+      header: t('table.actions'),
+      size: 64,
       cell: ({ row }) => (
         <div className="flex items-center justify-end">
-          <UserManagementActions
-            user={row.original}
-            context="list"
-          />
+          <UserManagementActions user={row.original} context="list" />
         </div>
       ),
     },

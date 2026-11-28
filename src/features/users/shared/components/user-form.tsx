@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -83,6 +82,7 @@ export function UserForm(props: Props) {
   const form = useForm<CreateUserFormValues>({
     resolver: zodResolver(schema) as unknown as Resolver<CreateUserFormValues>,
     shouldUnregister: true,
+    shouldFocusError: true,
     defaultValues: {
       firstName: '',
       lastName: '',
@@ -115,6 +115,7 @@ export function UserForm(props: Props) {
         username: initialValues.username ?? '',
         password: '',
       });
+
       return;
     }
 
@@ -146,13 +147,22 @@ export function UserForm(props: Props) {
     ? 'h-10 w-full rounded-lg border-input bg-background shadow-none'
     : undefined;
 
-  const renderError = (message?: string) => {
+  const renderLabel = (htmlFor: string, label: string) => (
+    <label htmlFor={htmlFor} className={labelClassName}>
+      {label}
+      <span className="ms-1 text-destructive" aria-hidden="true">
+        *
+      </span>
+    </label>
+  );
+
+  const renderError = (message: string | undefined, id: string) => {
     if (!message) {
       return null;
     }
 
     return (
-      <p className="break-words text-xs text-destructive">
+      <p id={id} className="break-words text-xs text-destructive">
         {message}
       </p>
     );
@@ -160,7 +170,12 @@ export function UserForm(props: Props) {
 
   const formContent = (
     <form
+      noValidate
       onSubmit={handleFormSubmit}
+      aria-label={
+        title ?? (mode === 'edit' ? t('editTitle') : t('createTitle'))
+      }
+      aria-busy={isLoading}
       className={
         isDialog
           ? 'grid w-full min-w-0 grid-cols-1 gap-x-4 gap-y-5 px-6 pb-6 sm:grid-cols-2 sm:px-7'
@@ -171,50 +186,52 @@ export function UserForm(props: Props) {
     >
       {/* First name */}
       <div className={fieldWrapperClassName}>
-        {isDialog && (
-          <label
-            htmlFor={`${formId}-first-name`}
-            className={labelClassName}
-          >
-            {t('firstName')}
-          </label>
-        )}
+        {renderLabel(`${formId}-first-name`, t('firstName'))}
 
         <Input
           id={`${formId}-first-name`}
           placeholder={t('firstName')}
-          aria-label={t('firstName')}
           aria-invalid={!!form.formState.errors.firstName}
+          aria-describedby={
+            form.formState.errors.firstName
+              ? `${formId}-first-name-error`
+              : undefined
+          }
           className={fieldClassName}
           autoComplete="given-name"
+          required
           {...form.register('firstName')}
         />
 
-        {renderError(form.formState.errors.firstName?.message)}
+        {renderError(
+          form.formState.errors.firstName?.message,
+          `${formId}-first-name-error`,
+        )}
       </div>
 
       {/* Last name */}
       <div className={fieldWrapperClassName}>
-        {isDialog && (
-          <label
-            htmlFor={`${formId}-last-name`}
-            className={labelClassName}
-          >
-            {t('lastName')}
-          </label>
-        )}
+        {renderLabel(`${formId}-last-name`, t('lastName'))}
 
         <Input
           id={`${formId}-last-name`}
           placeholder={t('lastName')}
-          aria-label={t('lastName')}
           aria-invalid={!!form.formState.errors.lastName}
+          aria-describedby={
+            form.formState.errors.lastName
+              ? `${formId}-last-name-error`
+              : undefined
+          }
           className={fieldClassName}
           autoComplete="family-name"
+          required
           {...form.register('lastName')}
         />
 
-        {renderError(form.formState.errors.lastName?.message)}
+        {renderError(
+          form.formState.errors.lastName?.message,
+          `${formId}-last-name-error`,
+        )}
       </div>
 
       {/* Email */}
@@ -225,53 +242,55 @@ export function UserForm(props: Props) {
             : fieldWrapperClassName
         }
       >
-        {isDialog && (
-          <label
-            htmlFor={`${formId}-email`}
-            className={labelClassName}
-          >
-            {t('email')}
-          </label>
-        )}
+        {renderLabel(`${formId}-email`, t('email'))}
 
         <Input
           id={`${formId}-email`}
           type="email"
           placeholder={t('email')}
-          aria-label={t('email')}
           aria-invalid={!!form.formState.errors.email}
+          aria-describedby={
+            form.formState.errors.email
+              ? `${formId}-email-error`
+              : undefined
+          }
           className={fieldClassName}
           autoComplete="email"
+          required
           {...form.register('email')}
         />
 
-        {renderError(form.formState.errors.email?.message)}
+        {renderError(
+          form.formState.errors.email?.message,
+          `${formId}-email-error`,
+        )}
       </div>
 
       {/* Age */}
       <div className={fieldWrapperClassName}>
-        {isDialog && (
-          <label
-            htmlFor={`${formId}-age`}
-            className={labelClassName}
-          >
-            {t('age')}
-          </label>
-        )}
+        {renderLabel(`${formId}-age`, t('age'))}
 
         <Input
           id={`${formId}-age`}
           type="number"
+          min={18}
+          step={1}
           placeholder={t('age')}
-          aria-label={t('age')}
           aria-invalid={!!form.formState.errors.age}
+          aria-describedby={
+            form.formState.errors.age ? `${formId}-age-error` : undefined
+          }
           className={fieldClassName}
+          required
           {...form.register('age', {
             valueAsNumber: true,
           })}
         />
 
-        {renderError(form.formState.errors.age?.message)}
+        {renderError(
+          form.formState.errors.age?.message,
+          `${formId}-age-error`,
+        )}
       </div>
 
       {/* Login credentials: create mode only */}
@@ -279,54 +298,56 @@ export function UserForm(props: Props) {
         <>
           {/* Username */}
           <div className={fieldWrapperClassName}>
-            {isDialog && (
-              <label
-                htmlFor={`${formId}-username`}
-                className={labelClassName}
-              >
-                {t('username')}
-              </label>
-            )}
+            {renderLabel(`${formId}-username`, t('username'))}
 
             <Input
               id={`${formId}-username`}
               type="text"
               placeholder={t('username')}
-              aria-label={t('username')}
               aria-invalid={!!form.formState.errors.username}
+              aria-describedby={
+                form.formState.errors.username
+                  ? `${formId}-username-error`
+                  : undefined
+              }
               className={fieldClassName}
               autoComplete="username"
               dir="ltr"
+              required
               {...form.register('username')}
             />
 
-            {renderError(form.formState.errors.username?.message)}
+            {renderError(
+              form.formState.errors.username?.message,
+              `${formId}-username-error`,
+            )}
           </div>
 
           {/* Initial password */}
           <div className={fieldWrapperClassName}>
-            {isDialog && (
-              <label
-                htmlFor={`${formId}-password`}
-                className={labelClassName}
-              >
-                {t('initialPassword')}
-              </label>
-            )}
+            {renderLabel(`${formId}-password`, t('initialPassword'))}
 
             <Input
               id={`${formId}-password`}
               type="password"
               placeholder={t('initialPassword')}
-              aria-label={t('initialPassword')}
               aria-invalid={!!form.formState.errors.password}
+              aria-describedby={
+                form.formState.errors.password
+                  ? `${formId}-password-error`
+                  : undefined
+              }
               className={fieldClassName}
               autoComplete="new-password"
               dir="ltr"
+              required
               {...form.register('password')}
             />
 
-            {renderError(form.formState.errors.password?.message)}
+            {renderError(
+              form.formState.errors.password?.message,
+              `${formId}-password-error`,
+            )}
           </div>
         </>
       )}

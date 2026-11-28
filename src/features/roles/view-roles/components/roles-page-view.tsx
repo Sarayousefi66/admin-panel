@@ -1,36 +1,33 @@
-"use client";
+'use client';
 
-import { Search, ShieldCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { Search, ShieldCheck } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useMemo, useState } from 'react';
 
-import { useRouter } from "@/i18n/navigation";
+import { Input } from '@/components/ui/input';
 
-import { Input } from "@/components/ui/input";
+import { DataTable } from '@/shared/components/common/data-table';
+import { EmptyState } from '@/shared/components/common/empty-state';
+import { ErrorState } from '@/shared/components/common/error-state';
+import { TableSkeleton } from '@/shared/components/common/table-skeleton';
+import { DashboardLayout } from '@/shared/components/layout/dashboard-layout';
 
-import { DataTable } from "@/shared/components/common/data-table";
-import { EmptyState } from "@/shared/components/common/empty-state";
-import { ErrorState } from "@/shared/components/common/error-state";
-import { TableSkeleton } from "@/shared/components/common/table-skeleton";
-import { DashboardLayout } from "@/shared/components/layout/dashboard-layout";
+import { getErrorMessage } from '@/shared/lib/api-error';
 
-import { getErrorMessage } from "@/shared/lib/api-error";
+import { usePermission } from '@/features/auth/hooks/use-permission';
 
-import { usePermission } from "@/features/auth/hooks/use-permission";
-
-import { CreateRoleDialog } from "../../create-role/components/create-role-dialog";
-import type { Role } from "../../shared/types/role.types";
-import { useRolesQuery } from "../hooks/use-roles-query";
-import { createRoleColumns } from "./roles-columns";
+import { CreateRoleDialog } from '../../create-role/components/create-role-dialog';
+import type { Role } from '../../shared/types/role.types';
+import { useRolesQuery } from '../hooks/use-roles-query';
+import { createRoleColumns } from './roles-columns';
 
 export default function RolesPageView() {
-  const t = useTranslations("roles");
-  const tableT = useTranslations("roles.table");
+  const t = useTranslations('roles');
+  const tableT = useTranslations('roles.table');
 
-  const router = useRouter();
   const { canAccess } = usePermission();
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState('');
 
   const { data, isLoading, error } = useRolesQuery();
 
@@ -48,7 +45,7 @@ export default function RolesPageView() {
 
     return roles.filter((role: Role) =>
       [role.name, role.slug, role.description]
-        .join(" ")
+        .join(' ')
         .toLowerCase()
         .includes(normalizedSearch),
     );
@@ -58,8 +55,8 @@ export default function RolesPageView() {
     () =>
       createRoleColumns(
         (key) => tableT(key),
-        tableT("system"),
-        tableT("custom"),
+        tableT('system'),
+        tableT('custom'),
       ),
     [tableT],
   );
@@ -79,7 +76,7 @@ export default function RolesPageView() {
       <DashboardLayout>
         <div className="mx-auto w-full max-w-6xl">
           <ErrorState
-            title={t("states.errorTitle")}
+            title={t('states.errorTitle')}
             description={getErrorMessage(error)}
           />
         </div>
@@ -98,25 +95,27 @@ export default function RolesPageView() {
 
             <div className="min-w-0">
               <h1 className="text-xl font-semibold tracking-tight">
-                {t("title")}
+                {t('title')}
               </h1>
 
               <p className="mt-1 text-xs leading-5 text-muted-foreground">
-                {t("description")}
+                {t('description')}
               </p>
             </div>
           </div>
 
-          {canAccess("roles.create") && <CreateRoleDialog />}
+          {canAccess('roles.create') && <CreateRoleDialog />}
         </div>
 
         <div className="relative w-full sm:max-w-sm">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 
           <Input
+            type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder={t("searchPlaceholder")}
+            placeholder={t('searchPlaceholder')}
+            aria-label={t('searchPlaceholder')}
             className="h-10 rounded-xl ps-9"
           />
         </div>
@@ -124,16 +123,16 @@ export default function RolesPageView() {
         <div className="space-y-3">
           {filteredRoles.length > 0 ? (
             <DataTable
+              ariaLabel={t('title')}
               columns={columns}
               data={filteredRoles}
-              onRowClick={(role) => router.push(`/roles/${role.id}`)}
             />
           ) : (
             <EmptyState
               title={
                 search.trim()
-                  ? t("states.noSearchResults")
-                  : t("states.empty")
+                  ? t('states.noSearchResults')
+                  : t('states.empty')
               }
             />
           )}

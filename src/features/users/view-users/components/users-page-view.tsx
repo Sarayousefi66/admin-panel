@@ -14,8 +14,6 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-import { useRouter } from '@/i18n/navigation';
-
 import { usePermission } from '@/features/auth/hooks/use-permission';
 import CreateUserForm from '@/features/users/create-user/components/create-user-form';
 
@@ -34,7 +32,6 @@ import { UsersFilters } from './users-filters';
 
 export default function UsersPageView() {
   const t = useTranslations('users');
-  const router = useRouter();
 
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
 
@@ -80,11 +77,9 @@ export default function UsersPageView() {
   } else {
     tableContent = (
       <DataTable
+        ariaLabel={t('title')}
         columns={columns}
         data={users}
-        onRowClick={(user) => {
-          router.push(`/users/${user.id}`);
-        }}
       />
     );
   }
@@ -178,12 +173,11 @@ export default function UsersPageView() {
                     type="button"
                     variant="ghost"
                     size="icon"
-                    aria-label="Close dialog"
-                    title="Close"
+                    aria-label={t('actions.close')}
+                    title={t('actions.close')}
                     className="size-8 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <X className="size-4" />
-                    <span className="sr-only">Close dialog</span>
                   </Button>
                 </DialogClose>
               </div>

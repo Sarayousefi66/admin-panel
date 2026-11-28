@@ -1,5 +1,6 @@
 {
   "common": {
+    "close": "بستن",
     "loading": "در حال بارگذاری...",
     "confirmDialog": {
       "title": "آیا مطمئن هستید؟",
@@ -86,7 +87,8 @@
     "details": "جزئیات محصول",
     "table": {
       "title": "عنوان",
-      "price": "قیمت"
+      "price": "قیمت",
+      "actions": "عملیات"
     },
     "form": {
       "createTitle": "ایجاد محصول",
@@ -111,7 +113,8 @@
       "title": "عنوان",
       "price": "قیمت",
       "ascending": "صعودی",
-      "descending": "نزولی"
+      "descending": "نزولی",
+      "order": "جهت مرتب‌سازی"
     },
     "actions": {
       "open": "عملیات محصول",
@@ -179,7 +182,8 @@
       "lastName": "نام خانوادگی",
       "age": "سن",
       "ascending": "صعودی",
-      "descending": "نزولی"
+      "descending": "نزولی",
+      "order": "جهت مرتب‌سازی"
     },
     "table": {
       "firstName": "نام",
@@ -187,7 +191,9 @@
       "email": "ایمیل",
       "age": "سن",
       "role": "نقش",
-      "status": "وضعیت"
+      "status": "وضعیت",
+      "actions": "عملیات",
+      "moreRoles": "نمایش نقش‌های بیشتر"
     },
     "roles": {
       "admin": "مدیر",
@@ -212,7 +218,8 @@
       "deleteTitle": "حذف کاربر",
       "deleteDescription": "آیا از حذف کاربر {name} اطمینان دارید؟",
       "confirmDelete": "حذف",
-      "manageRoles": "مدیریت نقش‌ها"
+      "manageRoles": "مدیریت نقش‌ها",
+      "close": "بستن"
     },
     "pagination": {
       "previous": "قبلی",
@@ -354,7 +361,8 @@
       "slug": "شناسه",
       "description": "توضیحات",
       "system": "سیستمی",
-      "custom": "سفارشی"
+      "custom": "سفارشی",
+      "actions": "عملیات"
     },
     "form": {
       "createTitle": "ایجاد نقش جدید",
