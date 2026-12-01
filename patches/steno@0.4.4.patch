@@ -1,0 +1,158 @@
+diff --git a/.npmignore b/.npmignore
+deleted file mode 100644
+index daa602947e471ef3b38625636419b86e8a8001a6..0000000000000000000000000000000000000000
+diff --git a/index.js b/index.js
+index 925a2a4f0313e21a629c901e3890ed706ed3f653..c00341f0c1dac5e0c938d41627e1c17dadd4892e 100644
+--- a/index.js
++++ b/index.js
+@@ -3,12 +3,44 @@ var path = require('path')
+ 
+ var writers = {}
+ 
++var MAX_RENAME_ATTEMPTS = 10
++var RENAME_RETRY_DELAY = 100
++
++var RETRYABLE_RENAME_ERRORS = {
++  EPERM: true,
++  EACCES: true,
++  EBUSY: true
++}
++
+ // Returns a temporary file
+ // Example: for /some/file will return /some/.~file
+ function getTempFile (file) {
+   return path.join(path.dirname(file), '.~' + path.basename(file))
+ }
+ 
++// Retries transient Windows file-lock errors during rename.
++function renameWithRetry (source, destination, cb) {
++  var attempt = 1
++
++  function run () {
++    fs.rename(source, destination, function (err) {
++      if (
++        err &&
++        RETRYABLE_RENAME_ERRORS[err.code] &&
++        attempt < MAX_RENAME_ATTEMPTS
++      ) {
++        attempt += 1
++        setTimeout(run, RENAME_RETRY_DELAY)
++        return
++      }
++
++      cb(err)
++    })
++  }
++
++  run()
++}
++
+ function Writer (file) {
+   this.file = file
+   this.callbacks = []
+@@ -18,59 +50,67 @@ function Writer (file) {
+ 
+ Writer.prototype.write = function (data, cb) {
+   if (this.lock) {
+-    // File is locked
+-    // Save callback for later
++    // File is locked.
++    // Save callback and the latest data for the next write.
+     this.nextCallbacks.push(cb)
+-    // Set next data to be written
+     this.nextData = data
+-  } else {
+-    // File is not locked
+-    // Lock it
+-    this.lock = true
+-
+-    // Write data to a temporary file
+-    var tmpFile = getTempFile(this.file)
+-    fs.writeFile(tmpFile, data, function (err) {
+-      if (err) {
+-        // On error, call all the stored callbacks and the current one
+-        // Then return
+-        while (this.callbacks.length) this.callbacks.shift()(err)
+-        cb(err)
+-        return
+-      }
++    return
++  }
++
++  // File is not locked. Start a new write.
++  this.lock = true
+ 
+-      // On success rename the temporary file to the real file
+-      fs.rename(tmpFile, this.file, function (err) {
+-        // call all the stored callbacks and the current one
+-        while (this.callbacks.length) this.callbacks.shift()(err)
+-        cb()
++  var writer = this
++  var tmpFile = getTempFile(this.file)
+ 
+-        // Unlock file
+-        this.lock = false
++  function finish (err) {
++    // Resolve callbacks waiting for the current write.
++    while (writer.callbacks.length) {
++      writer.callbacks.shift()(err)
++    }
+ 
+-        // Write next data if any
+-        if (this.nextData) {
+-          var data = this.nextData
+-          this.callbacks = this.nextCallbacks
++    if (typeof cb === 'function') {
++      cb(err)
++    }
+ 
+-          this.nextData = null
+-          this.nextCallbacks = []
++    // Unlock the writer.
++    writer.lock = false
+ 
+-          this.write(data, this.callbacks.pop())
+-        }
+-      }.bind(this))
+-    }.bind(this))
++    // Process the latest queued write, if there is one.
++    if (writer.nextData !== null) {
++      var nextData = writer.nextData
++      var nextCallbacks = writer.nextCallbacks
++
++      writer.nextData = null
++      writer.nextCallbacks = []
++      writer.callbacks = nextCallbacks
++
++      writer.write(nextData, writer.callbacks.pop())
++    }
+   }
++
++  // Write to a temporary file first.
++  fs.writeFile(tmpFile, data, function (err) {
++    if (err) {
++      finish(err)
++      return
++    }
++
++    // Retry rename when Windows temporarily locks the destination.
++    renameWithRetry(tmpFile, writer.file, function (renameError) {
++      finish(renameError)
++    })
++  })
+ }
+ 
+ module.exports.writeFile = function (file, data, cb) {
+-  // Convert to absolute path
++  // Convert to absolute path.
+   file = path.resolve(file)
+ 
+-  // Create or get writer
++  // Create or get writer.
+   writers[file] = writers[file] || new Writer(file)
+ 
+-  // Write
++  // Write.
+   writers[file].write(data, cb)
+ }
+ 

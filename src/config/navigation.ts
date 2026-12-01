@@ -1,33 +1,41 @@
+
 import {
   LayoutDashboard,
+  MessageSquare,
   Package,
   ShieldCheck,
   Users,
-} from "lucide-react";
+} from 'lucide-react';
 
 export const navigation = [
   {
-    labelKey: "dashboard",
-    href: "/",
+    labelKey: 'dashboard',
+    href: '/',
     icon: LayoutDashboard,
-    permission: "dashboard.view",
+    permission: 'dashboard.view',
   },
   {
-    labelKey: "products",
-    href: "/products",
+    labelKey: 'aiChat',
+    href: '/chat',
+    icon: MessageSquare,
+    permission: 'dashboard.view',
+  },
+  {
+    labelKey: 'products',
+    href: '/products',
     icon: Package,
-    permission: "products.view",
+    permission: 'products.view',
   },
   {
-    labelKey: "users",
-    href: "/users",
+    labelKey: 'users',
+    href: '/users',
     icon: Users,
-    permission: "users.view",
+    permission: 'users.view',
   },
   {
-    labelKey: "roles",
-    href: "/roles",
+    labelKey: 'roles',
+    href: '/roles',
     icon: ShieldCheck,
-    permission: "roles.view",
+    permission: 'roles.view',
   },
 ] as const;

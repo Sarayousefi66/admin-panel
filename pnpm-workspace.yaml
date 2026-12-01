@@ -2,3 +2,5 @@ allowBuilds:
   '@parcel/watcher': false
   '@swc/core': false
   unrs-resolver: false
+patchedDependencies:
+  steno@0.4.4: patches/steno@0.4.4.patch
