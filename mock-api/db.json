@@ -585,6 +585,15 @@
       "expiresAt": "2026-11-27T14:12:00.687Z",
       "createdAt": "2026-11-20T14:12:00.687Z",
       "id": 3
+    },
+    {
+      "userId": 14,
+      "tokenHash": "c10c9460ce4f0c0e3a0688852ae03d50e4093ed83569effba54a5c30728f7f90",
+      "expiresAt": "2026-12-08T00:05:35.531Z",
+      "createdAt": "2026-12-01T00:05:35.531Z",
+      "id": 4
     }
-  ]
+  ],
+  "conversations": [],
+  "chatMessages": []
 }
